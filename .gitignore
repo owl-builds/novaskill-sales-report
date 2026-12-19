@@ -1,0 +1,28 @@
+# Service and project tracking files
+STATE.md
+PROJECT_SPEC.md
+verify_dashboard.py
+*.py
+
+# Screenshots and verification artifacts
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf
+
+# Test and browser tooling
+__pycache__/
+*.pyc
+.playwright*
+playwright-report/
+test-results/
+node_modules/
+.temp/
+.venv/
+
+# OS and editor metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -814,13 +814,24 @@ a {
 }
 
 .insight-inline {
+  position: relative;
+  overflow: hidden;
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--text-secondary);
-  padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  padding: 10px 12px 10px 15px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   background: var(--surface-muted);
-  border-left: 3px solid var(--navy);
+}
+
+.insight-inline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--navy);
 }
 
 /* ==========================================================================
@@ -1296,17 +1307,64 @@ a {
 
 .range-input {
   width: 100%;
+  margin: 0;
   accent-color: var(--navy);
   height: 6px;
   cursor: pointer;
 }
 
 .range-ticks {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  height: 22px;
+  margin-top: -2px;
   font-size: 11px;
   font-weight: 600;
   color: var(--text-muted);
+}
+
+.range-tick {
+  position: absolute;
+  top: 6px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.range-tick::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  width: 1px;
+  height: 4px;
+  background: var(--border-strong);
+}
+
+.tick-start {
+  left: 0;
+  text-align: left;
+}
+
+.tick-start::before {
+  left: 8px;
+}
+
+.tick-mid {
+  left: calc(8px + (100% - 16px) * var(--pct));
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.tick-mid::before {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.tick-end {
+  right: 0;
+  text-align: right;
+}
+
+.tick-end::before {
+  right: 8px;
 }
 
 .preset-row {
@@ -2023,6 +2081,36 @@ a {
 
   .preset-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .range-ticks {
+    height: 32px;
+    font-size: 10.5px;
+  }
+
+  .range-tick {
+    display: inline-flex;
+    flex-direction: column;
+  }
+
+  .tick-start {
+    align-items: flex-start;
+  }
+
+  .tick-mid {
+    align-items: center;
+  }
+
+  .tick-end {
+    align-items: flex-end;
+  }
+
+  .tick-sep {
+    display: none;
+  }
+
+  .tick-label {
+    font-weight: 500;
   }
 
   .calc-metrics,

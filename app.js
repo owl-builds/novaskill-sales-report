@@ -155,11 +155,11 @@
     const container = document.getElementById("flow-chart-container");
     const summaryEl = document.getElementById("flow-selected-summary");
 
-    const width = 560;
-    const height = 262;
-    const padLeft = 40;
-    const padRight = 24;
-    const padTop = 44;
+    const width = 580;
+    const height = 278;
+    const padLeft = 42;
+    const padRight = 46;
+    const padTop = 58;
     const padBottom = 42;
     const plotW = width - padLeft - padRight;
     const plotH = height - padTop - padBottom;
@@ -170,7 +170,13 @@
     const yWarm = (v) => padTop + plotH - (v / maxWarm) * plotH;
     const yHot = (v) => padTop + plotH - (v / maxHot) * plotH;
 
-    // Горизонтальные линии сетки
+    // Подписи обеих осей сверху
+    const axisHeadersMarkup = `
+      <text x="6" y="19" text-anchor="start" fill="#475569" font-size="11.5" font-weight="700">Тёплые</text>
+      <text x="${width - 6}" y="19" text-anchor="end" fill="#047857" font-size="11.5" font-weight="700">Горячие</text>
+    `;
+
+    // Горизонтальные линии сетки + левая ось Y (тёплые: 0..200)
     const gridVals = [0, 50, 100, 150, 200];
     const gridMarkup = gridVals
       .map((val) => {
@@ -179,10 +185,29 @@
           <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}"
                 stroke="#e2e8f0" stroke-width="1" ${val === 0 ? "" : 'stroke-dasharray="3 3"'} />
           <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end"
-                fill="#64748b" font-size="11" font-weight="500">${val}</text>
+                fill="#64748b" font-size="11.5" font-weight="500">${val}</text>
         `;
       })
       .join("");
+
+    // Правая ось Y (горячие: 0 / 6 / 12 / 18 / 24)
+    const rightAxisX = width - padRight;
+    const hotGridVals = [0, 6, 12, 18, 24];
+    const rightAxisMarkup = `
+      <line x1="${rightAxisX}" y1="${yHot(maxHot)}" x2="${rightAxisX}" y2="${yHot(0)}"
+            stroke="#a7f3d0" stroke-width="1.2" />
+      ${hotGridVals
+        .map((val) => {
+          const y = yHot(val);
+          return `
+            <line x1="${rightAxisX}" y1="${y}" x2="${rightAxisX + 5}" y2="${y}"
+                  stroke="#6ee7b7" stroke-width="1.2" />
+            <text x="${rightAxisX + 10}" y="${y + 4}" text-anchor="start"
+                  fill="#047857" font-size="11.5" font-weight="600">${val}</text>
+          `;
+        })
+        .join("")}
+    `;
 
     // Координаты для линии горячих
     const hotPoints = DATA.periodOrder.map((key, idx) => {
@@ -202,7 +227,7 @@
         const isActive = key === state.period;
         const colX = padLeft + colW * idx;
         const cx = colX + colW / 2;
-        const barW = 54;
+        const barW = 56;
         const barX = cx - barW / 2;
         const barY = yWarm(p.warm);
         const barH = padTop + plotH - barY;
@@ -210,8 +235,8 @@
 
         const badge =
           key === "august"
-            ? `<rect x="${cx - 41}" y="${barY - 40}" width="82" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
-               <text x="${cx}" y="${barY - 26.5}" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="700">+91% к июню</text>`
+            ? `<rect x="${cx - 42}" y="${barY - 41}" width="84" height="20" rx="10" fill="#eff6ff" stroke="#bfdbfe"/>
+               <text x="${cx}" y="${barY - 27.5}" text-anchor="middle" fill="#1d4ed8" font-size="10.5" font-weight="700">+91% к июню</text>`
             : "";
 
         return `
@@ -223,7 +248,7 @@
                   opacity="${isActive ? "1" : "0"}" />
             ${badge}
             <rect x="${barX}" y="${barY}" width="${barW}" height="${barH}" rx="8" fill="${barFill}" />
-            <text x="${cx}" y="${barY - 7}" text-anchor="middle"
+            <text x="${cx}" y="${barY - 8}" text-anchor="middle"
                   fill="${isActive ? "#0f172a" : "#475569"}" font-size="14" font-weight="800">${p.warm}</text>
             <text x="${cx}" y="${padTop + plotH + 22}" text-anchor="middle"
                   fill="${isActive ? "#0f172a" : "#64748b"}" font-size="13" font-weight="${isActive ? "700" : "600"}">${p.short}</text>
@@ -236,11 +261,12 @@
     const hotNodes = hotPoints
       .map((pt) => {
         const isActive = pt.key === state.period;
+        const badgeOffsetX = 12;
         return `
           <g pointer-events="none">
             <circle cx="${pt.x}" cy="${pt.y}" r="${isActive ? 6.5 : 5}" fill="#059669" stroke="#ffffff" stroke-width="2.5" />
-            <rect x="${pt.x + 10}" y="${pt.y - 11}" width="32" height="20" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
-            <text x="${pt.x + 26}" y="${pt.y + 3}" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="800">${pt.val}</text>
+            <rect x="${pt.x + badgeOffsetX}" y="${pt.y - 10}" width="32" height="20" rx="6" fill="#ecfdf5" stroke="#a7f3d0" />
+            <text x="${pt.x + badgeOffsetX + 16}" y="${pt.y + 4}" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="800">${pt.val}</text>
           </g>
         `;
       })
@@ -248,7 +274,9 @@
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Динамика тёплых контактов и горячих заявок с июня по август 2026">
+        ${axisHeadersMarkup}
         ${gridMarkup}
+        ${rightAxisMarkup}
         ${monthGroups}
         <path d="${hotPathD}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
         ${hotNodes}
